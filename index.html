@@ -97,6 +97,7 @@ const CLOUD_URL='https://sybftlxaruqukbkdeeqn.supabase.co';
 const CLOUD_PUBLISHABLE_KEY='sb_publishable_QkuoczwyAH7Hji7Jj4hP-A_saAzPJLo';
 const CLOUD_OWNER_UID='184430cd-6101-4732-af86-cfc8dcf83e47';
 let cloud=null,cloudOwner=false,cloudConfig={url:CLOUD_URL,key:CLOUD_PUBLISHABLE_KEY,uid:CLOUD_OWNER_UID},cloudReady=false;
+let recoveryListenerAttached=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem('sheng-playlist-v4',JSON.stringify(db));render();if(cloudReady&&cloudOwner&&cloud){cloud.from('playlist_data').upsert({id:1,data:db,updated_at:new Date().toISOString()},{onConflict:'id'}).then(({error})=>{if(error){$('cloudStatus').textContent='雲端儲存失敗：'+error.message}else{$('cloudStatus').textContent='已同步到雲端 ✓'}})}}
