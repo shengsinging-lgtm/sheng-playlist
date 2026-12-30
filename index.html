@@ -153,6 +153,20 @@ async function connectCloud(){
   if(!cloudConfig.key||!cloudConfig.uid){$('cloudStatus').textContent='尚未設定雲端';return}
   if(!window.supabase){$('cloudStatus').textContent='雲端套件載入失敗，請確認網路';return}
   cloud=window.supabase.createClient(CLOUD_URL,CLOUD_PUBLISHABLE_KEY);
+  if(!recoveryListenerAttached){
+    recoveryListenerAttached=true;
+    cloud.auth.onAuthStateChange(async(event,session)=>{
+      if(event==='PASSWORD_RECOVERY'){
+        const next=prompt('請設定新的管理者密碼（至少 8 個字元）');
+        if(!next){alert('尚未設定新密碼。請重新開啟最新的密碼重設信。');return;}
+        if(next.length<8){alert('密碼至少需要 8 個字元，請重新點擊重設信設定。');return;}
+        const {error}=await cloud.auth.updateUser({password:next});
+        if(error){alert('密碼更新失敗：'+error.message);return;}
+        alert('管理者密碼已更新！請使用新密碼登入。');
+        await connectCloud();
+      }
+    });
+  }
   const {data:{user}}=await cloud.auth.getUser();cloudOwner=!!user&&user.id===cloudConfig.uid;
   const {data,error}=await cloud.from('playlist_data').select('data').eq('id',1).maybeSingle();
   if(error){$('cloudStatus').textContent='讀取雲端失敗：'+error.message;cloudReady=true;render();return}
